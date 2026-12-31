@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADITYA | ALLINONE HUB</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:22px 10px;
+ background:linear-gradient(135deg,#172554,#111827);
+ border-bottom:2px solid #38bdf8;
+}
+header h1{color:#facc15;font-size:34px;margin:0 0 8px}
+header h2{color:#38bdf8;margin:0}
+header p{color:#cbd5e1}
+.container{max-width:700px;margin:auto;padding:15px}
+.search{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #475569;background:#17243a;color:white;
+ font-size:16px;margin-bottom:15px;
+}
+.tools{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.tool{
+ background:#17243a;border:1px solid #334155;
+ border-radius:14px;padding:20px 8px;text-align:center;
+ cursor:pointer;font-size:15px;
+}
+.tool span{font-size:30px;display:block;margin-bottom:8px}
+.tool:active{background:#334155}
+.panel{
+ display:none;background:#17243a;border:1px solid #334155;
+ border-radius:14px;padding:17px;margin-top:18px;
+}
+.panel h2{color:#38bdf8;margin-top:0}
+input,textarea,select{
+ width:100%;padding:12px;margin:8px 0;
+ border-radius:8px;border:1px solid #475569;
+ background:#0b1220;color:white;font-size:15px;
+}
+textarea{min-height:120px;resize:vertical}
+button{
+ background:#0284c7;color:white;border:0;
+ padding:12px 15px;border-radius:8px;
+ margin:5px 2px;cursor:pointer;font-size:14px;
+}
+button:active{opacity:.7}
+.back{background:#475569}
+.output{
+ background:#0b1220;padding:12px;border-radius:8px;
+ margin-top:12px;overflow-wrap:anywhere;
+}
+#qrcode{background:white;padding:12px;width:max-content;margin:15px auto}
+#preview,#passportPreview{
+ max-width:100%;max-height:250px;display:block;
+ margin:12px auto;
+}
+#photoCanvas{display:none}
+.calc{max-width:350px;margin:auto}
+#display{height:60px;font-size:25px;text-align:right}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keys button{font-size:20px;padding:17px 5px;margin:0}
+.wide{grid-column:span 2}
+footer{text-align:center;color:#94a3b8;padding:25px}
+.small{font-size:12px;color:#94a3b8}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>ADITYA</h1>
+<h2>🔥 ALLINONE HUB</h2>
+<p>8 Useful Tools In One Place</p>
+</header>
+
+<div class="container">
+
+<input class="search" id="search" placeholder="🔍 Search tools..." oninput="searchTools()">
+
+<div class="tools" id="tools">
+<div class="tool" data-name="text to pdf" onclick="showTool('pdf')"><span>📄</span>Text to PDF</div>
+<div class="tool" data-name="qr code generator" onclick="showTool('qr')"><span>📱</span>QR Generator</div>
+<div class="tool" data-name="calculator" onclick="showTool('calc')"><span>🧮</span>Calculator</div>
+<div class="tool" data-name="passport photo" onclick="showTool('photo')"><span>📸</span>Passport Photo</div>
+<div class="tool" data-name="image compressor" onclick="showTool('compress')"><span>🗜️</span>Image Compressor</div>
+<div class="tool" data-name="image to pdf" onclick="showTool('imagepdf')"><span>🖼️</span>Image to PDF</div>
+<div class="tool" data-name="word counter" onclick="showTool('words')"><span>📝</span>Word Counter</div>
+<div class="tool" data-name="unit converter" onclick="showTool('unit')"><span>📏</span>Unit Converter</div>
+</div>
+
+<!-- 1 TEXT TO PDF -->
+<div class="panel" id="pdf">
+<h2>📄 Text to PDF</h2>
+<label>Upload TXT file</label>
+<input type="file" id="textFile" accept=".txt,text/plain">
+<label>Or write your text</label>
+<textarea id="pdfText" placeholder="Write your text here..."></textarea>
+<button onclick="makePDF()">Download PDF</button>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+<!-- 2 QR CODE -->
+<div class="panel" id="qr">
+<h2>📱 QR Code Generator</h2>
+<textarea id="qrText" placeholder="Enter text, website link, phone number or information"></textarea>
+<button onclick="makeQR()">Create QR</button>
+<div id="qrcode"></div>
+<button onclick="downloadQR()">Download QR</button>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+<!-- 3 CALCULATOR -->
+<div class="panel" id="calc">
+<h2>🧮 Calculator</h2>
+<div class="calc">
+<input id="display" readonly placeholder="0">
+<div class="keys">
+<button onclick="clearCalc()">C</button>
+<button onclick="delCalc()">DEL</button>
+<button onclick="addCalc('%')">%</button>
+<button onclick="addCalc('/')">÷</button>
+<button onclick="addCalc('7')">7</button>
+<button onclick="addCalc('8')">8</button>
+<button onclick="addCalc('9')">9</button>
+<button onclick="addCalc('*')">×</button>
+<button onclick="addCalc('4')">4</button>
+<button onclick="addCalc('5')">5</button>
+<button onclick="addCalc('6')">6</button>
+<button onclick="addCalc('-')">−</button>
+<button onclick="addCalc('1')">1</button>
+<button onclick="addCalc('2')">2</button>
+<button onclick="addCalc('3')">3</button>
+<button onclick="addCalc('+')">+</button>
+<button onclick="addCalc('0')">0</button>
+<button onclick="addCalc('.')">.</button>
+<button class="wide" onclick="calculate()">=</button>
+</div>
+</div>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+<!-- 4 PASSPORT PHOTO -->
+<div class="panel" id="photo">
+<h2>📸 Passport Photo Maker</h2>
+<p>Upload your photo</p>
+<input type="file" id="photoFile" accept="image/*">
+<img id="passportPreview" alt="Photo preview" style="display:none">
+<p class="small">Output canvas: 413 × 531 pixels (35 × 45 mm at approximately 300 DPI).</p>
+<button onclick="makePhoto()">Create Photo</button>
+<button onclick="downloadPhoto()">Download Photo</button>
+<button class="back" onclick="closeTools()">Back</button>
+<canvas id="photoCanvas" width="413" height="531"></canvas>
+</div>
+
+<!-- 5 IMAGE COMPRESSOR -->
+<div class="panel" id="compress">
+<h2>🗜️ Image Compressor</h2>
+<input type="file" id="compressFile" accept="image/*">
+<img id="preview" style="display:none" alt="Image preview">
+<label>Image quality</label>
+<select id="quality">
+<option value="0.9">High quality</option>
+<option value="0.7" selected>Medium quality</option>
+<option value="0.4">Small file</option>
+</select>
+<button onclick="compressImage()">Compress Image</button>
+<button onclick="downloadCompressed()">Download Image</button>
+<div id="compressInfo" class="output"></div>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+<!-- 6 IMAGE TO PDF -->
+<div class="panel" id="imagepdf">
+<h2>🖼️ Image to PDF</h2>
+<p>Select one or more images</p>
+<input type="file" id="imageFiles" accept="image/*" multiple>
+<p id="imageCount" class="small"></p>
+<button onclick="imagesToPDF()">Convert to PDF</button>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+<!-- 7 WORD COUNTER -->
+<div class="panel" id="words">
+<h2>📝 Word Counter</h2>
+<textarea id="wordText" placeholder="Type or paste your text here..." oninput="countWords()"></textarea>
+<div class="output">
+<p>Words: <strong id="wordCount">0</strong></p>
+<p>Characters: <strong id="charCount">0</strong></p>
+<p>Characters without spaces: <strong id="noSpaceCount">0</strong></p>
+<p>Lines: <strong id="lineCount">0</strong></p>
+</div>
+<button onclick="document.getElementById('wordText').value='';countWords()">Clear</button>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+<!-- 8 UNIT CONVERTER -->
+<div class="panel" id="unit">
+<h2>📏 Unit Converter</h2>
+<label>Select conversion</label>
+<select id="unitType" onchange="convertUnit()">
+<option value="length">Length</option>
+<option value="weight">Weight</option>
+<option value="temp">Temperature</option>
+</select>
+<input id="unitValue" type="number" placeholder="Enter value" oninput="convertUnit()">
+<label>From</label>
+<select id="unitFrom" onchange="convertUnit()"></select>
+<label>To</label>
+<select id="unitTo" onchange="convertUnit()"></select>
+<div class="output">
+Result: <strong id="unitResult">0</strong>
+</div>
+<button class="back" onclick="closeTools()">Back</button>
+</div>
+
+</div>
+
+<footer>
+<h3>ADITYA ❤️</h3>
+<p>ALLINONE HUB © 2026</p>
+<p>Made with care</p>
+</footer>
+
+<script>
+// SHOW AND HIDE TOOLS
+function showTool(id){
+ closeTools();
+ document.getElementById(id).style.display="block";
+ document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+function closeTools(){
+ document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+}
+function searchTools(){
+ let value=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".tool").forEach(t=>{
+  t.style.display=t.dataset.name.includes(value)?"block":"none";
+ });
+}
+
+// 1 TEXT FILE UPLOAD
+document.getElementById("textFile").addEventListener("change",function(){
+ let f=this.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>document.getElementById("pdfText").value=r.result;
+ r.readAsText(f);
+});
+
+// 1 TEXT TO PDF
+function makePDF(){
+ let text=document.getElementById("pdfText").value;
+ if(!text.trim())return alert("Write or upload text first!");
+ if(!window.jspdf)return alert("PDF library load nahi hui. Internet check karo.");
+ const {jsPDF}=window.jspdf;
+ let doc=new jsPDF();
+ let lines=doc.splitTextToSize(text,180);
+ let y=15;
+ lines.forEach(line=>{
+  if(y>280){doc.addPage();y=15}
+  doc.text(line,15,y);y+=7;
+ });
+ doc.save("Aditya-Text.pdf");
+}
+
+// 2 QR GENERATOR
+function makeQR(){
+ let text=document.getElementById("qrText").value.trim();
+ if(!text)return alert("Enter some text first!");
+ if(typeof QRCode==="undefined")return alert("QR library load nahi hui. Internet check karo.");
+ let box=document.getElementById("qrcode");
+ box.innerHTML="";
+ new QRCode(box,{text,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
+}
+function downloadQR(){
+ let box=document.getElementById("qrcode");
+ let img=box.querySelector("img"),can=box.querySelector("canvas");
+ let url=img?img.src:(can?can.toDataURL("image/png"):null);
+ if(!url)return alert("Create QR first!");
+ let a=document.createElement("a");
+ a.href=url;a.download="Aditya-QR.png";a.click();
+}
+
+// 3 CALCULATOR
+let display=document.getElementById("display");
+function addCalc(v){display.value+=v}
+function clearCalc(){display.value=""}
+function delCalc(){display.value=display.value.slice(0,-1)}
+function calculate(){
+ try{
+  let s=display.value;
+  if(!s||!/^[0-9+\-*/%.() ]+$/.test(s))throw Error();
+  let n=Function('"use strict";return ('+s+')')();
+  if(!Number.isFinite(n))throw Error();
+  display.value=String(n);
+ }catch(e){alert("Invalid calculation")}
+}
+
+// 4 PASSPORT PHOTO
+let loadedPhoto=null;
+let canvas=document.getElementById("photoCanvas");
+let ctx=canvas.getContext("2d");
+document.getElementById("photoFile").addEventListener("change",function(){
+ let file=this.files[0];if(!file)return;
+ if(!file.type.startsWith("image/"))return alert("Select an image!");
+ let reader=new FileReader();
+ reader.onload=()=>{
+  let img=new Image();
+  img.onload=()=>{
+   loadedPhoto=img;
+   let p=document.getElementById("passportPreview");
+   p.src=reader.result;p.style.display="block";
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+});
+function makePhoto(){
+ if(!loadedPhoto)return alert("Upload a photo first!");
+ let ratio=413/531;
+ let sw=loadedPhoto.width,sh=loadedPhoto.height,sx=0,sy=0;
+ if(sw/sh>ratio){let nw=sh*ratio;sx=(sw-nw)/2;sw=nw}
+ else{let nh=sw/ratio;sy=(sh-nh)/2;sh=nh}
+ ctx.fillStyle="#ffffff";
+ ctx.fillRect(0,0,413,531);
+ ctx.drawImage(loadedPhoto,sx,sy,sw,sh,0,0,413,531);
+ alert("Photo created! Check download.");
+}
+function downloadPhoto(){
+ if(!loadedPhoto)return alert("Create photo first!");
+ let a=document.createElement("a");
+ a.href=canvas.toDataURL("image/jpeg",0.95);
+ a.download="Aditya-Passport-Photo.jpg";a.click();
+}
+
+// 5 IMAGE COMPRESSOR
+let compressedURL=null;
+let compressedBlob=null;
+let originalSize=0;
+document.getElementById("compressFile").addEventListener("change",function(){
+ let file=this.files[0];if(!file)return;
+ if(!file.type.startsWith("image/"))return alert("Select an image!");
+ originalSize=file.size;
+ let reader=new FileReader();
+ reader.onload=()=>{
+  let p=document.getElementById("preview");
+  p.src=reader.result;p.style.display="block";
+  compressedURL=null;compressedBlob=null;
+  document.getElementById("compressInfo").textContent="Original: "+(originalSize/1024).toFixed(1)+" KB";
+ };
+ reader.readAsDataURL(file);
+});
+function compressImage(){
+ let file=document.getElementById("compressFile").files[0];
+ if(!file)return alert("Upload an image first!");
+ let img=document.getElementById("preview");
+ if(!img.complete||!img.naturalWidth)return alert("Wait for image to load!");
+ let c=document.createElement("canvas");
+ let max=2000;
+ let scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+ c.width=Math.round(img.naturalWidth*scale);
+ c.height=Math.round(img.naturalHeight*scale);
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ c.toBlob(blob=>{
+  if(!blob)return alert("Compression failed");
+  compressedBlob=blob;
+  compressedURL=URL.createObjectURL(blob);
+  document.getElementById("compressInfo").textContent=
+   "Original: "+(originalSize/1024).toFixed(1)+" KB | Compressed: "+
+   (blob.size/1024).toFixed(1)+" KB";
+ }, "image/jpeg",Number(document.getElementById("quality").value));
+}
+function downloadCompressed(){
+ if(!compressedURL)return alert("Compress image first!");
+ let a=document.createElement("a");
+ a.href=compressedURL;a.download="Aditya-Compressed.jpg";a.click();
+}
+
+// 6 MULTIPLE IMAGES TO PDF
+document.getElementById("imageFiles").addEventListener("change",function(){
+ document.getElementById("imageCount").textContent=this.files.length+" image(s) selected";
+});
+async function imagesToPDF(){
+ let files=Array.from(document.getElementById("imageFiles").files);
+ if(!files.length)return alert("Select images first!");
+ if(!window.jspdf)return alert("PDF library load nahi hui. Internet check karo.");
+ const {jsPDF}=window.jspdf;
+ let doc=null;
+ for(let file of files){
+  if(!file.type.startsWith("image/"))continue;
+  let data=await new Promise((resolve,reject)=>{
+   let r=new FileReader();r.onload=()=>resolve(r.result);
+   r.onerror=reject;r.readAsDataURL(file);
+  });
+  let img=await new Promise((resolve,reject)=>{
+   let i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data;
+  });
+  let w=img.width,h=img.height;
+  let orientation=w>h?"landscape":"portrait";
+  if(!doc)doc=new jsPDF({orientation,unit:"mm",format:"a4"});
+  else doc.addPage("a4",orientation);
+  let pageW=orientation==="landscape"?297:210;
+  let pageH=orientation==="landscape"?210:297;
+  let scale=Math.min((pageW-20)/w,(pageH-20)/h);
+  let dw=w*scale,dh=h*scale;
+  doc.addImage(data,"JPEG",(pageW-dw)/2,(pageH-dh)/2,dw,dh);
+ }
+ if(doc)doc.save("Aditya-Images.pdf");
+ else alert("No valid images found!");
+}
+
+// 7 WORD COUNTER
+function countWords(){
+ let s=document.getElementById("wordText").value;
+ let words=s.trim()?s.trim().split(/\s+/).length:0;
+ document.getElementById("wordCount").textContent=words;
+ document.getElementById("charCount").textContent=s.length;
+ document.getElementById("noSpaceCount").textContent=s.replace(/\s/g,"").length;
+ document.getElementById("lineCount").textContent=s?s.split(/\r\n|\r|\n/).length:0;
+}
+
+// 8 UNIT CONVERTER
+const units={
+ length:{
+  Meter:1,Kilometer:1000,Centimeter:.01,
+  Millimeter:.001,Foot:.3048,Inch:.0254,Mile:1609.344
+ },
+ weight:{
+  Kilogram:1,Gram:.001,Milligram:.000001,
+  Pound:.45359237,Ounce:.0283495
+ },
+ temp:{Celsius:1,Fahrenheit:1,Kelvin:1}
+};
+function setupUnits(){
+ let type=document.getElementById("unitType").value;
+ let names=Object.keys(units[type]);
+ let from=document.getElementById("unitFrom");
+ let to=document.getElementById("unitTo");
+ from.innerHTML="";to.innerHTML="";
+ names.forEach((name,i)=>{
+  from.add(new Option(name,name));
+  to.add(new Option(name,name));
+ });
+ if(names.length>1)to.selectedIndex=1;
+ convertUnit();
+}
+function convertUnit(){
+ let type=document.getElementById("unitType").value;
+ let value=parseFloat(document.getElementById("unitValue").value);
+ let from=document.getElementById("unitFrom").value;
+ let to=document.getElementById("unitTo").value;
+ if(!from||!to)return;
+ if(!Number.isFinite(value)){
+  document.getElementById("unitResult").textContent="0";
+  return;
+ }
+ let result;
+ if(type==="temp"){
+  let c=value;
+  if(from==="Fahrenheit")c=(value-32)*5/9;
+  if(from==="Kelvin")c=value-273.15;
+  result=c;
+  if(to==="Fahrenheit")result=c*9/5+32;
+  if(to==="Kelvin")result=c+273.15;
+ }else{
+  result=value*units[type][from]/units[type][to];
+ }
+ document.getElementById("unitResult").textContent=Number(result.toFixed(6)).toString()+" "+to;
+}
+document.getElementById("unitType").addEventListener("change",setupUnits);
+setupUnits();
+</script>
+</body>
+</html>
